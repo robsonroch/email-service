@@ -1,0 +1,154 @@
+openapi: 3.0.3
+info:
+  title: Email Service API
+  version: 1.0.0
+  description: API para envio de e-mails com ou sem anexo, com cópia e com confirmação.
+
+paths:
+  /emails/confirmacao:
+    post:
+      summary: Enviar e-mail de confirmação padrão
+      tags: [Emails]
+      parameters:
+        - in: query
+          name: destino
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: nomeUsuario
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: sistemaOrigem
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: E-mail enviado com sucesso
+
+  /emails/confirmacao-personalizada:
+    post:
+      summary: Enviar e-mail de confirmação com texto personalizado
+      tags: [Emails]
+      parameters:
+        - in: query
+          name: destino
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: nomeUsuario
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: sistemaOrigem
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: textoHtml
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: E-mail enviado com sucesso
+
+  /emails/com-anexo:
+    post:
+      summary: Enviar e-mail com anexo
+      tags: [Emails]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                destino:
+                  type: string
+                assunto:
+                  type: string
+                corpoHtml:
+                  type: string
+                anexo:
+                  type: string
+                  format: binary
+                nomeArquivo:
+                  type: string
+              required:
+                - destino
+                - assunto
+                - corpoHtml
+                - anexo
+                - nomeArquivo
+      responses:
+        '200':
+          description: E-mail com anexo enviado com sucesso
+
+  /emails/com-copia:
+    post:
+      summary: Enviar e-mail com cópia
+      tags: [Emails]
+      parameters:
+        - in: query
+          name: destino
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: copia
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: assunto
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: corpoHtml
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: E-mail com cópia enviado com sucesso
+
+  /emails/confirmacao-html:
+    post:
+      summary: Enviar e-mail de confirmação com corpo HTML dinâmico
+      tags: [Emails]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailConfirmacaoComHtmlRequest'
+      responses:
+        '200':
+          description: E-mail enviado com sucesso
+
+components:
+  schemas:
+    EmailConfirmacaoComHtmlRequest:
+      type: object
+      properties:
+        destino:
+          type: string
+        nomeUsuario:
+          type: string
+        sistemaOrigem:
+          type: string
+        conteudoHtml:
+          type: array
+          items:
+            type: object
+            additionalProperties: true  # representa LinkedHashMap
+      required: [destino, nomeUsuario, sistemaOrigem, conteudoHtml]
+
+
